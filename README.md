@@ -1,65 +1,66 @@
 # Instawards Chapter Workspace
 
-Instawards Chapter Workspace is a **public good project for the Stellar ecosystem**. It provides a self-hostable workspace for chapter applications, referrals, and funded project updates. Builders find their chapter’s form and get a receipt. Chapter leads manage intake and make recommendations. The Head of Chapters can review submissions across chapters, and the public can see which projects were selected and which awards were confirmed. The Stellar Development Foundation (SDF) makes the final award decision. [Instawards Official Rules](https://stellar.gitbook.io/scf-handbook/scf-awards/instawards/official-rules)
+A self-hostable **public good project for the Stellar ecosystem**. Builders can find a participating Ambassador Chapter’s application form, submit a project, and keep a receipt. Chapter Leads record recommendations and track funded projects. The Head of Chapters can review activity across chapters.
 
-Created and maintained by [@JUSTICEESSIELP](https://github.com/JUSTICEESSIELP).
+[Live pilot](https://instawards-pilot.essie-312.workers.dev) · [Video walkthrough](https://youtu.be/VWMU9GZpWjI) · [Official Instawards rules](https://stellar.gitbook.io/scf-handbook/scf-awards/instawards/official-rules)
 
-## Why it exists
+The workspace is an independent pilot. Under the programme rules, local Chapter Leads may make application opportunities available and refer projects. The Stellar Development Foundation (SDF) makes final award decisions and handles disbursements. [Official Instawards rules](https://stellar.gitbook.io/scf-handbook/scf-awards/instawards/official-rules)
 
-The project began after a builder pursuing an Instaward was asked to share part of a potential award by someone who claimed they could secure a slot. The experience showed why builders need a chapter-managed application link and a way to verify that their submission reached the chapter. The workspace gives each chapter a shareable form and each applicant a receipt.
+## Why this exists
+
+The project began with a builder’s firsthand experience of being asked to share part of a potential award by someone who claimed they could secure a slot. When application links and referrals circulate in private messages, builders can struggle to tell who can receive a proposal, whether the chapter received it, and who can make a funding decision.
+
+A chapter-managed application link gives builders a way to apply directly. A receipt records the version they sent, and a documented recommendation makes it possible to see what the chapter referred and why. These records support chapter-led review and give programme administrators a consistent view across participating chapters.
+
+## How it works
+
+1. **Find a chapter and submit.** A builder opens a participating chapter’s form, signs in with Discord, and submits a proposal. The workspace saves the form version and issues a receipt. With Testnet anchoring configured, the receipt gains a chain reference after the transaction is confirmed.
+2. **Review and refer.** A Chapter Lead manages the chapter’s intake and records a recommendation with a rationale. Eligible leads can participate in cross-chapter advisory review. The originating chapter records the referral. The Head of Chapters can review submissions and referrals across chapters.
+3. **Record the outcome.** The public listing groups projects by month. **Selected** means the chapter recorded a referral. **Funded** means an authorized staff member recorded a confirmed SDF award reference.
+4. **Track funded work.** A recorded award unlocks the funded project portal for the original applicant’s Discord account. The builder can draft and submit milestone updates with evidence. The Head can export the submitted update for delivery through the agreed channel and record the reviewer’s acknowledgment.
+
+| Capability | Implementation status |
+| --- | --- |
+| Chapter directory, versioned forms, and builder receipts | Available in the workspace |
+| Discord sign-in, chapter-scoped roles, and lead invitations | Available. Discord DMs and email delivery require configuration. |
+| Recommendations, public listings, and funded project updates | Available in the workspace |
+| On-chain intake and signed referral commitments | Optional Stellar Testnet integration with synthetic transaction evidence |
+| Encrypted advisory voting and aggregate tally | Experimental on Stellar Testnet with a reproduced sample round |
+| Authoritative Soroban submission registry, dedicated compliance workflows, and institutional handover | Proposed |
 
 ## Technical architecture
 
-[![Instawards architecture showing the browser, Cloudflare, Discord, Blockradar and Stellar Testnet](docs/architecture.png)](docs/architecture.png)
+[![Architecture showing the browser, Worker, D1, Discord, optional email and Blockradar integrations, and the Soroban receipt and voting contracts](docs/architecture.png)](docs/architecture.png)
 
-D1 stores full applications, referral rationales, and private milestone updates. The receipt contract stores commitments for applications and referrals.
+- **Cloudflare Workers and D1** serve the application, enforce roles, and store the full applications, referral rationales, and milestone updates. Discord OAuth2 with S256 PKCE supplies the sign-in identity. Workspace grants determine access.
+- **Soroban receipt registry** records salted commitments for exact versions of applications and referrals. An authorized holder with the record and its proof bundle can recompute the commitment and check it against Stellar Testnet. The ledger records the commitment, its signer, and the recording ledger. Application contents stay in D1. [Receipt architecture](docs/SOROBAN.md) · [Testnet receipt deployment](contracts/receipt-registry/testnet.json)
+- **Chapter forms and lead invitations** use native intake fields adapted from Formloom. The Worker can send lead invitations by Discord DM, email, or both. The optional Blockradar integration signs Testnet referrals using a chapter lead’s assigned signing address. [Worker operations and Formloom attribution](pilot/README.md#chapter-intake)
 
-### How ZK voting works today
+### Zero-knowledge advisory voting
 
-[![ZK voting architecture from Discord enrollment to browser-side encryption, Soroban proof verification, trustee shares, and the public tally](docs/zk-voting-architecture.png)](docs/zk-voting-architecture.png)
+[![Voting architecture showing enrollment, browser-side encryption and proof generation, Soroban verification, and post-close tallying](docs/zk-voting-architecture.png)](docs/zk-voting-architecture.png)
 
-1. **Enrollment.** A lead signs in with Discord and registers a commitment to a credential generated on their device. D1 keeps the enrollment record. The Head freezes the list and opens the round on Stellar with its eligibility root.
-2. **Encrypted ballot.** The browser encrypts the choice and creates a Groth16 proof of eligibility and ballot validity. It sends the ciphertext, proof, project-specific nullifier, and revision to the relay. The request carries no Discord session cookie. Soroban verifies the proof and keeps the latest valid revision for that nullifier.
-3. **Aggregate tally.** After voting closes, two trustee decryption proofs let the contract check the aggregate tally. In the single-operator Testnet pilot, one operator holds both keys and can decrypt individual ballots. The portal discloses this before enrollment. [ZK implementation notes](zk-voting/README.md) · [Verified Testnet tally](https://stellar.expert/explorer/testnet/tx/e22624c614a7758b103174ed354cedd70eb979e2e89fd6f3f159d033585c1a94)
+1. **Enroll eligible leads.** Each lead signs in with Discord and registers a commitment to a credential generated on their device. The Head freezes the roster and opens a round with its eligibility root on Stellar.
+2. **Cast or revise a ballot.** The browser encrypts **Support**, **Needs more review**, or **Recuse** and creates a Groth16 proof of eligibility and ballot validity. It sends the proof and encrypted ballot to the relay without the Discord session cookie. Soroban uses a project-specific nullifier to accept one current ballot per eligible lead and retain the latest valid revision.
+3. **Verify the aggregate.** After the round closes, both trustees provide decryption-share proofs. Soroban verifies the published aggregate. The advisory tally informs review. The chapter’s signed referral is recorded separately.
 
-## Roadmap
-
-### Move the submission register from D1 to Soroban
-
-D1 is the source of truth for project submissions today. The goal is to make Soroban authoritative for form versions, submission IDs, timestamps, commitments, and permitted status changes. An independent client should be able to submit and verify a project without the original Worker or D1 database.
-
-1. **Define the on-chain records.** Prototype versioned chapter forms and a submission registry. Start with compact fields approved for public visibility. Benchmark writes and reads on Testnet with realistic application sizes. Plan for storage expiry and archival recovery. [Soroban storage](https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage)
-2. **Give builders a direct write path.** Let builders authorize submissions from their own wallets. Have Soroban enforce chapter permissions and form versions. Offer a fee-paying relay for convenience, with signed requests that any compatible relay can submit.
-3. **Protect private submissions.** Encrypt private forms and attachments on the client and store them with multiple independent operators. Record their versioned commitments on Soroban. Give builders a portable copy and a way to verify and recover it. Keep decryption keys with authorized recipients.
-4. **Migrate and verify.** Reconcile existing D1 records with contract entries in a Testnet rehearsal. Preserve original receipts and record which ledger imported each entry. Build an indexer that can recreate the public register from contract state and events. Once proven, make D1 an optional, rebuildable read cache. Move administrative permissions to chapter-controlled signer grants so updates don’t depend on a single Worker credential. [Stellar indexing guides](https://developers.stellar.org/docs/data/indexers/build-your-own)
-
-## Contribute
-
-The following are proposed improvements. If you’d like to work on one, open an issue or pull request and describe how to verify the change. [GitHub issues](https://github.com/JUSTICEESSIELP/Instaawards/issues)
-
-| Improvement | A first contribution |
-| --- | --- |
-| Soroban submission registry | Prototype versioned forms, wallet-authorized submissions, and contract-enforced status changes on Testnet. |
-| Independent receipt verifier | Read an intake or referral proof and verify its commitment against Stellar without signing in to the workspace. |
-| Public batch indexer | Rebuild the same public batch listing from Stellar events in a fresh database, including a test for resuming after an interruption. |
-| ZK privacy and trustee operations | Improve the ceremony and trustee workflow so independent trustees can keep their keys separately. Add end-to-end tests for replacement ballots, invalid proofs, and tally recovery. |
-| Deadlines and payment verification | Add per-chapter application deadlines. Set a funded update’s default due date to 30 days after verified receipt of payment, with an override for the agreed project plan. |
-| Accessibility and translations | Test application, voting, and milestone forms with a keyboard and screen reader. Translate the builder instructions for participating chapters. |
-| Self-hosting and recovery | Test deployment in a fresh account and document how to restore a workspace or recover from a Stellar Testnet reset. |
+**Testnet privacy limits.** In single-operator custody, one operator holds both trustee keys and can decrypt individual ballots. The workspace discloses this before enrollment. Production use would require independently verified setup contributions for both circuits, separate trustee custody, and a security review. [ZK setup and assumptions](zk-voting/README.md) · [Synthetic Testnet round and transaction hashes](contracts/zk-voting/testnet.json)
 
 ## Try the sample workspace
 
-From the repository root, serve the bundled frontend and open `http://localhost:8080`. The sample workspace runs in the browser with demo accounts and data.
+Run the bundled demo from the repository root. It uses sample accounts and data in the browser.
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
+Open [http://localhost:8080](http://localhost:8080).
+
 ## Run your own workspace
 
-Use Node.js 22 or later, npm, and your own Discord developer application. Local D1 runs on your machine. Cloudflare account access is needed when you deploy. [Discord Developer Portal](https://discord.com/developers/applications)
+Use Node.js 22 or later, npm, and your own Discord developer application. The local Worker uses a local D1 database. [Discord Developer Portal](https://discord.com/developers/applications)
 
-1. Install dependencies, build the browser bundles, and copy the examples.
+1. Install the dependencies, build the browser bundles, and copy the configuration templates.
 
    ```sh
    npm ci
@@ -70,22 +71,28 @@ Use Node.js 22 or later, npm, and your own Discord developer application. Local 
    cp pilot/.dev.vars.example pilot/.dev.vars
    ```
 
-2. In Discord’s **OAuth2 → Redirects**, add `http://localhost:8787/auth/discord/callback`. In `pilot/.dev.vars`, set `DISCORD_CLIENT_ID` to your application ID and `PILOT_ADMIN_DISCORD_ID` to the numeric Discord user ID of your first Head of Chapters. You can copy the user ID with Discord Developer Mode. The app uses Discord’s `identify` scope and S256 PKCE for the code exchange. [Discord OAuth2](https://docs.discord.com/developers/topics/oauth2)
+2. Add `http://localhost:8787/auth/discord/callback` under **OAuth2 → Redirects** in your Discord application. In `pilot/.dev.vars`, set the three values below. Keep the numeric IDs quoted as strings. Discord Developer Mode lets you copy the first administrator’s user ID. The sign-in flow requests the `identify` scope. [Discord OAuth2](https://docs.discord.com/developers/topics/oauth2)
 
-3. Apply the migrations to local D1 and run the Worker.
+   ```dotenv
+   PILOT_ORIGIN="http://localhost:8787"
+   DISCORD_CLIENT_ID="YOUR_DISCORD_APPLICATION_ID"
+   PILOT_ADMIN_DISCORD_ID="YOUR_ADMIN_DISCORD_USER_ID"
+   ```
+
+3. Apply the migrations and start the local Worker.
 
    ```sh
    npx --yes wrangler@4.170.0 d1 migrations apply instawards-workspace --local --config pilot/wrangler.local.jsonc
    npx --yes wrangler@4.170.0 dev --local --port 8787 --config pilot/wrangler.local.jsonc
    ```
 
-4. Open `http://localhost:8787` and sign in as the configured Head. Create your first chapter under **Chapters & leads**. Enable Discord bot invites or email invitations before adding leads through that screen. Open the chapter link with a separate builder account to test an application and receipt. [Invitation setup](pilot/README.md#chapter-lead-invitations)
+4. Open [http://localhost:8787](http://localhost:8787), sign in as the first Head of Chapters, and create a chapter under **Chapters & leads**. Configure an invitation channel to add a lead, then try the chapter link with a separate builder account. [Invitation setup](pilot/README.md#chapter-lead-invitations)
 
-The local template is [pilot/.dev.vars.example](pilot/.dev.vars.example). Wrangler can also read `pilot/.env` if you use that file in place of `pilot/.dev.vars`. Keep the file beside the Wrangler config. Both local secret formats are ignored by Git. [Cloudflare environment variables](https://developers.cloudflare.com/workers/configuration/environment-variables/)
+Wrangler also accepts `pilot/.env` in place of `pilot/.dev.vars`. Keep the file beside the Wrangler config and put deployment secrets in Cloudflare Worker secrets. [Environment template](pilot/.dev.vars.example) · [Cloudflare secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
 
-## Deploy to Cloudflare
+### Deploy to Cloudflare
 
-1. Run the commands below to authenticate and create a D1 database in your account. Copy the database ID from the output.
+1. Authenticate Wrangler, create a D1 database in your account, and copy the deployment template.
 
    ```sh
    npx --yes wrangler@4.170.0 login
@@ -93,34 +100,46 @@ The local template is [pilot/.dev.vars.example](pilot/.dev.vars.example). Wrangl
    cp pilot/wrangler.example.jsonc pilot/wrangler.selfhosted.jsonc
    ```
 
-2. In `pilot/wrangler.selfhosted.jsonc`, set the Worker name, D1 database name and ID, `DISCORD_CLIENT_ID`, and `PILOT_ADMIN_DISCORD_ID`. Replace `PILOT_ORIGIN` with your Worker’s HTTPS origin, such as `https://instawards-workspace.your-subdomain.workers.dev`. Add the matching `/auth/discord/callback` URL in your Discord application.
-3. Apply the D1 migrations and deploy your configuration.
+2. Set your Worker name, D1 database name and ID, `DISCORD_CLIENT_ID`, and `PILOT_ADMIN_DISCORD_ID` in `pilot/wrangler.selfhosted.jsonc`. Set `PILOT_ORIGIN` to your Worker’s HTTPS origin and register that exact origin followed by `/auth/discord/callback` in Discord.
+3. Apply the migrations and deploy. Substitute your database name if you chose a different one.
 
    ```sh
    npx --yes wrangler@4.170.0 d1 migrations apply instawards-workspace --remote --config pilot/wrangler.selfhosted.jsonc
    npx --yes wrangler@4.170.0 deploy --config pilot/wrangler.selfhosted.jsonc
    ```
 
-Use your own database name in those commands if you chose a different one. For CI, authenticate Wrangler with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the deployment environment. Add optional runtime secrets with `wrangler secret put NAME --config pilot/wrangler.selfhosted.jsonc`. The one-minute scheduled job processes invitations and on-chain receipt work when their integrations are configured. [Cloudflare Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
-
-## Optional integrations
-
-Non-secret configuration goes in Wrangler’s `vars`. Put secrets in your local environment file or in Cloudflare Worker secrets when deployed.
-
-| Feature | Runtime variables and bindings |
+| Optional integration | Configuration guide |
 | --- | --- |
-| Discord lead lookup and DMs | `DISCORD_BOT_TOKEN` (secret). Set `DISCORD_PILOT_GUILD_ID` to the Discord server ID, especially if the bot is in more than one server. |
-| Lead invite emails | `INVITE_EMAIL` binding, `INVITE_EMAIL_FROM`, and `LEAD_INVITE_TOKEN_SECRET` (secret, 64 hex characters). |
-| Stellar Testnet receipt anchors | `STELLAR_TESTNET_CONTRACT` and `STELLAR_TESTNET_WRITER_SECRET` (secret for a funded Testnet account). |
-| Blockradar Testnet referral signing | `BLOCKRADAR_TESTNET_WALLET` and `BLOCKRADAR_TESTNET_KEY` (secret). Register your Worker’s `/api/webhooks/blockradar` URL. |
-| Stellar Testnet encrypted voting | `STELLAR_ZK_BALLOTS_ENABLED`, `STELLAR_ZK_TESTNET_CONTRACT`, and `STELLAR_ZK_TESTNET_RELAY_SECRET` (secret). Serve that contract’s matching `ballot.wasm` and `ballot.zkey` under `dist/zk/`. Add `STELLAR_ZK_TESTNET_OPERATOR_SECRET` (secret) for Head-managed on-chain actions. `STELLAR_ZK_CUSTODY_MODE=single-operator` enables the custody disclosure when one operator holds both trustee keys. |
+| Discord lead lookup and DMs | Set `DISCORD_PILOT_GUILD_ID` and the `DISCORD_BOT_TOKEN` secret. [Bot and invitations](pilot/README.md#chapter-lead-invitations) |
+| Cloudflare lead invite emails | Bind `INVITE_EMAIL`, set `INVITE_EMAIL_FROM`, and store `LEAD_INVITE_TOKEN_SECRET`. [Email sender setup](pilot/README.md#chapter-lead-invitations) |
+| Stellar Testnet receipt anchoring | Set `STELLAR_TESTNET_CONTRACT` and use a funded `STELLAR_TESTNET_WRITER_SECRET`. [Contract deployment](pilot/README.md#stellar-testnet) |
+| Blockradar Testnet referral signing | Set `BLOCKRADAR_TESTNET_WALLET` and `BLOCKRADAR_TESTNET_KEY`, and register `/api/webhooks/blockradar`. [Wallet and webhook setup](pilot/README.md#blockradar-webhook) |
+| Encrypted Testnet voting | Set `STELLAR_ZK_TESTNET_CONTRACT`, `STELLAR_ZK_TESTNET_OPERATOR_SECRET`, and `STELLAR_ZK_TESTNET_RELAY_SECRET`. Serve the matching `ballot.wasm` and `ballot.zkey` under `dist/zk/`, then enable `STELLAR_ZK_BALLOTS_ENABLED`. [Voting deployment](pilot/README.md#encrypted-voting) |
 
-For bot installation, email setup, Blockradar wallet setup, contract deployment, and trustee proofs, see the [Worker operations guide](pilot/README.md) and [ZK setup guide](zk-voting/README.md). The chapter forms already include the adapted Formloom intake code. [Formloom attribution](pilot/README.md#chapter-intake)
+The deployment template runs a scheduled job every minute to process configured invitation and receipt queues. Use `wrangler secret put NAME --config pilot/wrangler.selfhosted.jsonc` to add runtime secrets.
 
-## Verify your setup
+### Verify the setup
 
 ```sh
 npm run test:pilot-auth
 ```
 
-The tests use local SQLite and simulated Discord responses. For a hosted check, sign in as the Head, invite a lead, and submit a sample application as a builder. If you enable Testnet voting, rehearse with at least five eligible leads and verify the tally against your own contract.
+The suite uses in-memory SQLite and simulated Discord responses. For a hosted check, sign in as the Head, invite a lead, submit a sample application, and record a sample referral and award reference. If you enable Testnet voting, rehearse with at least five eligible leads and verify the tally against your own contract. [Worker verification guide](pilot/README.md#verification)
+
+## Roadmap
+
+- **Make Soroban authoritative for submissions.** Record public form versions, submission identifiers, timestamps, commitments, and allowed status transitions on-chain. Add wallet-authorized submissions so independent clients can use the same registry. Encrypt private application data for storage with independent operators and give builders a portable copy. Rehearse migration and Testnet recovery before making D1 an optional, rebuildable read cache.
+- **Make verification easier.** Build a receipt verifier that works without a workspace account and an indexer that can rebuild public project listings from Stellar state and events.
+- **Strengthen voting operations.** Rehearse independently contributed setup ceremonies, separate trustee custody, and tally recovery with participating chapters.
+- **Design compliance tools with programme administrators.** Explore conflict-of-interest and referral compensation disclosures, a chapter allocation register, confidential reporting, team membership history, administrative audit logs, and reports that help reviewers identify patterns across chapters.
+- **Validate an institutional pilot.** Invite a small group of authorised Chapter Leads to try the full workflow with sample data. Review permissions, data protection, contracts, and recovery before any institutional handover. Handover would place the domain, hosting, data, Discord application, and contract administration under programme control.
+
+## Contributing
+
+Good starting points include the independent receipt verifier, a public indexer with resumable ingestion, keyboard and screen-reader testing, and translated builder instructions. Other proposals include chapter intake deadlines and calculating funded update deadlines from confirmed receipt of payment, with an override for the agreed project plan.
+
+Open an issue or pull request describing the change and how to verify it. [GitHub issues](https://github.com/JUSTICEESSIELP/Instaawards/issues) · [Product requirements](docs/PRD.md) · [Task tracker](docs/TASKS.md)
+
+## Maintainer
+
+Created and maintained by [@JUSTICEESSIELP](https://github.com/JUSTICEESSIELP).
