@@ -1,6 +1,8 @@
 # Instawards Chapter Workspace
 
-Instawards Chapter Workspace is a self-hostable pilot for chapter applications, referrals, and funded project updates on Stellar. Builders find their chapter’s form and get a receipt. Chapter leads manage intake and make recommendations. The Head of Chapters can review submissions across chapters, and the public can see which projects were selected and which awards were confirmed. The Stellar Development Foundation (SDF) makes the final award decision. [Instawards Official Rules](https://stellar.gitbook.io/scf-handbook/scf-awards/instawards/official-rules)
+Instawards Chapter Workspace is a **public good project for the Stellar ecosystem**. It provides a self-hostable workspace for chapter applications, referrals, and funded project updates. Builders find their chapter’s form and get a receipt. Chapter leads manage intake and make recommendations. The Head of Chapters can review submissions across chapters, and the public can see which projects were selected and which awards were confirmed. The Stellar Development Foundation (SDF) makes the final award decision. [Instawards Official Rules](https://stellar.gitbook.io/scf-handbook/scf-awards/instawards/official-rules)
+
+Created and maintained by [@JUSTICEESSIELP](https://github.com/JUSTICEESSIELP).
 
 ## Why it exists
 
@@ -8,38 +10,42 @@ The project began after a builder pursuing an Instaward was asked to share part 
 
 ## Technical architecture
 
-```mermaid
-flowchart LR
-    Builder["Builder"] --> Portal
-    Leads["Chapter leads"] --> Portal
-    Head["Head of Chapters"] --> Portal
-    Public["Public viewers"] --> Portal
-    Portal["Browser workspace<br/>Intake, review, milestones, and public batches"]
+[![Instawards architecture showing the browser, Cloudflare, Discord, Blockradar and Stellar Testnet](docs/architecture.png)](docs/architecture.png)
 
-    subgraph Cloudflare["Cloudflare"]
-        Worker["Worker<br/>API, access checks, and scheduled jobs"]
-        D1[("D1<br/>Submissions, roles, receipts, and milestones")]
-    end
+D1 stores full applications, referral rationales, and private milestone updates. The receipt contract stores commitments for applications and referrals.
 
-    Discord["Discord<br/>OAuth2 and bot invitations"]
-    Email["Cloudflare Email Sending<br/>Optional lead invitations"]
-    Blockradar["Blockradar Testnet<br/>Optional chapter lead wallet signing"]
+### How ZK voting works today
 
-    subgraph Stellar["Stellar Testnet · optional"]
-        Registry["Soroban receipt registry"]
-        Voting["Soroban ZK ballot contract"]
-    end
+[![ZK voting architecture from Discord enrollment to browser-side encryption, Soroban proof verification, trustee shares, and the public tally](docs/zk-voting-architecture.png)](docs/zk-voting-architecture.png)
 
-    Portal <-->|HTTPS and browser-generated ballot proofs| Worker
-    Worker <-->|Role checks and workspace records| D1
-    Worker <-->|Sign-in and bot messages| Discord
-    Worker -->|Email invites| Email
-    Worker <-->|Child wallet signatures and webhookno s| Blockradar
-    Worker -->|Receipt commitments| Registry
-    Worker <-->|Encrypted ballots and verified tallies| Voting
-```
+1. **Enrollment.** A lead signs in with Discord and registers a commitment to a credential generated on their device. D1 keeps the enrollment record. The Head freezes the list and opens the round on Stellar with its eligibility root.
+2. **Encrypted ballot.** The browser encrypts the choice and creates a Groth16 proof of eligibility and ballot validity. It sends the ciphertext, proof, project-specific nullifier, and revision to the relay. The request carries no Discord session cookie. Soroban verifies the proof and keeps the latest valid revision for that nullifier.
+3. **Aggregate tally.** After voting closes, two trustee decryption proofs let the contract check the aggregate tally. In the single-operator Testnet pilot, one operator holds both keys and can decrypt individual ballots. The portal discloses this before enrollment. [ZK implementation notes](zk-voting/README.md) · [Verified Testnet tally](https://stellar.expert/explorer/testnet/tx/e22624c614a7758b103174ed354cedd70eb979e2e89fd6f3f159d033585c1a94)
 
-D1 stores full applications, referral rationales, and private milestone updates. The receipt contract stores commitments for applications and referrals. With ZK voting enabled, the browser encrypts each choice and generates its proof before sending the ballot through the relay. The voting contract verifies proofs and records the aggregate tally.
+## Roadmap
+
+### Move the submission register from D1 to Soroban
+
+D1 is the source of truth for project submissions today. The goal is to make Soroban authoritative for form versions, submission IDs, timestamps, commitments, and permitted status changes. An independent client should be able to submit and verify a project without the original Worker or D1 database.
+
+1. **Define the on-chain records.** Prototype versioned chapter forms and a submission registry. Start with compact fields approved for public visibility. Benchmark writes and reads on Testnet with realistic application sizes. Plan for storage expiry and archival recovery. [Soroban storage](https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage)
+2. **Give builders a direct write path.** Let builders authorize submissions from their own wallets. Have Soroban enforce chapter permissions and form versions. Offer a fee-paying relay for convenience, with signed requests that any compatible relay can submit.
+3. **Protect private submissions.** Encrypt private forms and attachments on the client and store them with multiple independent operators. Record their versioned commitments on Soroban. Give builders a portable copy and a way to verify and recover it. Keep decryption keys with authorized recipients.
+4. **Migrate and verify.** Reconcile existing D1 records with contract entries in a Testnet rehearsal. Preserve original receipts and record which ledger imported each entry. Build an indexer that can recreate the public register from contract state and events. Once proven, make D1 an optional, rebuildable read cache. Move administrative permissions to chapter-controlled signer grants so updates don’t depend on a single Worker credential. [Stellar indexing guides](https://developers.stellar.org/docs/data/indexers/build-your-own)
+
+## Contribute
+
+The following are proposed improvements. If you’d like to work on one, open an issue or pull request and describe how to verify the change. [GitHub issues](https://github.com/JUSTICEESSIELP/Instaawards/issues)
+
+| Improvement | A first contribution |
+| --- | --- |
+| Soroban submission registry | Prototype versioned forms, wallet-authorized submissions, and contract-enforced status changes on Testnet. |
+| Independent receipt verifier | Read an intake or referral proof and verify its commitment against Stellar without signing in to the workspace. |
+| Public batch indexer | Rebuild the same public batch listing from Stellar events in a fresh database, including a test for resuming after an interruption. |
+| ZK privacy and trustee operations | Improve the ceremony and trustee workflow so independent trustees can keep their keys separately. Add end-to-end tests for replacement ballots, invalid proofs, and tally recovery. |
+| Deadlines and payment verification | Add per-chapter application deadlines. Set a funded update’s default due date to 30 days after verified receipt of payment, with an override for the agreed project plan. |
+| Accessibility and translations | Test application, voting, and milestone forms with a keyboard and screen reader. Translate the builder instructions for participating chapters. |
+| Self-hosting and recovery | Test deployment in a fresh account and document how to restore a workspace or recover from a Stellar Testnet reset. |
 
 ## Try the sample workspace
 
