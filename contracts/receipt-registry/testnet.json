@@ -1,0 +1,36 @@
+{
+  "network": "testnet",
+  "protocolVersion": 30,
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "contractId": "CCDFH5DGTJGZGFYBJHLAESJKOABNEBG4DHMCKBYEOMWH5N2HELZ3QJ26",
+  "wasmSha256": "acb4f037d19e4ca1a8b5dfdcee53e4032c61458796f219b90f8c7ba78cc5ac35",
+  "deployTransaction": "ad80220d0587bfdb32d568c455b9a425127d4ef9f210bb88cfcbab7810a755c6",
+  "admin": "GBIGJCCNUMK7YBHZICHK7N6B7XBZWKBN5HXUZWF5VFS5OQ77YHYSULLR",
+  "intakeWriter": "GBIC5NAFG447FKMHGGQVKGYZ4TB6FFS43SR4XTY3NIPW65EUKCRB5R3V",
+  "intakeSmoke": {
+    "receipt": "4905adcc06812870dc20c7dd3f530382bffca0d13cd38f73379e62bf49640aaa",
+    "digest": "6d268c7f69769358d95984c800c5b1d763d7a83241186d4aab68118e74376733",
+    "transactionHash": "30bfaeaec3dca6994fe0342724befc46cdd783a4c30585e2d7bd9f347b94bde0",
+    "ledger": 6022717
+  },
+  "blockradarReferralSmoke": {
+    "transactionHash": "62545d45537b246c5ea2c5cbe9cc54346792d478d151bba8127dfff008b15fe7",
+    "ledger": 6022801,
+    "author": "GBUO6QPGP2KOWZRMWSNTYYLIN7JGGEL7XFUEDPF7TUQYZTLP2I6TNERO",
+    "receipt": "3c743bb29c34b93eb4a23983743cd5178af316f11afb9bbe12eacb776c162050",
+    "digest": "abbc746d46d223d47ea3245a8fbf6c17174e12a77282e91b3ed0f153e7e25c9e",
+    "chapter": "98867236cc2e5f7993f9fe788da3da810bb3116a3f525a5b35e7c726260198af"
+  },
+  "smokeSignerRevocation": "5c07c135e112ccc836bf0122c46b18463e0a263bf9cb0114977de19c480aa21e",
+  "intakeQueueSmoke": {
+    "receipt": "25bc53f029aff19e6e604e3daa816286ad9cea0b692d8b20aead3cc732a54629",
+    "transactionHash": "7ac8d1ffaebd6d0e00a80a90f1410aa3ed39df7be7b510e043f3d4a597dc8536",
+    "ledger": 6022830
+  },
+  "referralQueueSmoke": {
+    "receipt": "504950f6e009c4eb40fa9b63022e421b4b86b4dfe3dae09d7aab6e4c6e4f80c0",
+    "transactionHash": "aa6674f4bc4955c9830df9ec65a31964ab8d732cecc6a322630a0c146940ff28",
+    "ledger": 6022953,
+    "signerRevocation": "1c2d74e12006b95a2fa9f682c9016c6e50152e0f84c92f9b6bafa68de60bce6c"
+  }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A chapter workspace for transparent Instawards submissions and referrals.">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Instawards Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" hidden>
+      <a class="brand" href="#welcome" aria-label="Instawards home">
+        <span class="brand-mark"><img src="scf-logo.svg" alt="" width="23" height="29"></span>
+        <span><strong>Instawards</strong><small>CHAPTER WORKSPACE</small></span>
+      </a>
+      <button type="button" class="icon-button sidebar-close" data-action="close-menu" aria-label="Close navigation"><span data-icon="x"></span></button>
+      <div class="sidebar-content">
+        <div class="nav-group">
+          <p class="sidebar-label">Workspace</p>
+          <nav aria-label="Workspace">
+            <a class="sidebar-link" href="#submissions"><span data-icon="inbox"></span>Submissions</a>
+            <a class="sidebar-link" href="#referrals"><span data-icon="pen"></span>Signed referrals</a>
+            <a class="sidebar-link" href="#votes"><span data-icon="check"></span>Chapter votes</a>
+            <a class="sidebar-link" href="#chapters"><span data-icon="people"></span>Chapters &amp; leads</a>
+            <a class="sidebar-link" href="#intake"><span data-icon="form"></span>Intake forms</a>
+            <a class="sidebar-link" href="#ceremony" hidden><span data-icon="shield"></span>ZK setup</a>
+          </nav>
+        </div>
+        <div class="nav-group">
+          <p class="sidebar-label">Transparency</p>
+          <nav aria-label="Transparency">
+            <a class="sidebar-link" href="#audit"><span data-icon="shield"></span>Audit trail</a>
+          </nav>
+        </div>
+      </div>
+      <div class="sidebar-bottom">
+        <button class="profile" type="button" data-action="profile" aria-haspopup="dialog">
+          <span class="avatar" id="avatar">AC</span>
+          <span><strong id="profile-name">Amara Cole</strong><small id="profile-role">Head of chapters</small></span>
+          <span data-icon="unfold"></span>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" data-action="close-menu" aria-hidden="true" hidden></div>
+    <main class="workspace" id="main">
+      <header class="entry-topbar" id="entry-topbar" hidden>
+        <a class="entry-brand" href="#welcome">
+          <span class="brand-mark"><img src="scf-logo.svg" alt="" width="20" height="25"></span>
+          <strong>Instawards</strong>
+        </a>
+        <nav aria-label="Instawards">
+          <a class="entry-apply" href="#apply">Apply</a>
+          <a class="button dark" id="entry-session" href="#signin">Sign in with Discord</a>
+        </nav>
+      </header>
+      <header class="topbar" id="staff-topbar" hidden>
+        <div class="breadcrumbs">
+          <button class="icon-button mobile-menu" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" data-action="menu"><span data-icon="menu"></span></button>
+          <span class="top-icon" data-icon="grid"></span>
+          <span class="top-root">Workspace</span><span class="breadcrumb-slash">/</span>
+          <strong id="breadcrumb">Submissions</strong>
+        </div>
+        <div class="top-actions">
+          <span class="network"><i></i> Stellar Testnet <span>· Demo</span></span>
+          <button class="icon-button help" type="button" aria-label="About this preview" data-action="help"><span data-icon="help"></span></button>
+        </div>
+      </header>
+      <div class="work-area" id="work-area">
+        <section class="main-content" id="content" aria-label="Workspace content"></section>
+        <aside class="inspector" id="inspector" aria-label="Submission details" hidden></aside>
+      </div>
+    </main>
+  </div>
+  <dialog id="dialog"><div id="dialog-content"></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

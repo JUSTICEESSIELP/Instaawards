@@ -1,0 +1,30 @@
+# Discord OAuth and the first Head of Chapters. Keep both IDs quoted as strings.
+PILOT_ORIGIN="http://localhost:8787"
+DISCORD_CLIENT_ID=""
+PILOT_ADMIN_DISCORD_ID=""
+
+# Optional fallback for the initial Head assignment if you use a username.
+# PILOT_ADMIN_DISCORD_USERNAME=""
+
+# Optional Discord lead invitations. The bot must belong to the shared server.
+# DISCORD_PILOT_GUILD_ID=""
+# DISCORD_BOT_TOKEN=""
+
+# Optional Cloudflare Email Sending. Add the INVITE_EMAIL binding in Wrangler.
+# Generate a separate 32-byte hex key with: openssl rand -hex 32
+# INVITE_EMAIL_FROM=""
+# LEAD_INVITE_TOKEN_SECRET=""
+
+# Optional Stellar Testnet receipt anchoring and Blockradar signing.
+# STELLAR_TESTNET_CONTRACT=""
+# STELLAR_TESTNET_WRITER_SECRET=""
+# BLOCKRADAR_TESTNET_WALLET=""
+# BLOCKRADAR_TESTNET_KEY=""
+
+# Optional Stellar Testnet encrypted voting. Supply your own contract and matching
+# ballot.wasm and ballot.zkey before enabling. Keep trustee keys offline.
+STELLAR_ZK_BALLOTS_ENABLED="false"
+# STELLAR_ZK_TESTNET_CONTRACT=""
+# STELLAR_ZK_TESTNET_RELAY_SECRET=""
+# STELLAR_ZK_TESTNET_OPERATOR_SECRET=""
+# STELLAR_ZK_CUSTODY_MODE="single-operator"

@@ -1,0 +1,26 @@
+{
+  "name": "instawards-workspace",
+  "private": true,
+  "scripts": {
+    "build:signin": "esbuild ui/signin.jsx --bundle --minify --format=esm --legal-comments=eof --outfile=dist/signin-ui.js",
+    "build:globe": "esbuild ui/chapter-globe.js --bundle --minify --format=esm --legal-comments=eof --outfile=dist/chapter-globe.js",
+    "test:pilot-auth": "node pilot/test/discord.test.mjs",
+    "build:zk-ballot": "esbuild ui/zk-ballot-client.js --platform=browser --bundle --minify --format=esm --legal-comments=eof --outfile=dist/zk-ballot-client.js"
+  },
+  "devDependencies": {
+    "@mantine/core": "9.8.3",
+    "@mantine/hooks": "9.8.3",
+    "d3-geo": "3.1.2",
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0",
+    "@zk-kit/baby-jubjub": "1.0.3",
+    "poseidon-lite": "0.3.0",
+    "snarkjs": "0.7.6"
+  }
+}

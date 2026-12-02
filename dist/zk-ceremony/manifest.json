@@ -1,0 +1,33 @@
+{
+  "preparedAt": "2026-12-02T04:48:27.629Z",
+  "phase1": {
+    "url": "https://circom.info/powersOfTau28_hez_final_13.ptau",
+    "blake2b": "58efc8bf2834d04768a3d7ffcd8e1e23d461561729beaac4e3e7a47829a1c9066d5320241e124a1a8e8aa6c75be0ba66f65bc8239a0542ed38e11276f6fdb4d9"
+  },
+  "circuits": [
+    {
+      "name": "ballot",
+      "circuit": "ballot.r1cs",
+      "starter": "ballot.initial.zkey",
+      "checkpoint": "ballot.coordinator.zkey",
+      "contribution": "bbb3f8985db185d04b76e6503e0c812f47cabeaae23356f8e65df5208e5bb16e73d84cbcb8a24c33d163805740ff3ac8d67ed50b909a4a5a2d9e79c44f4956e1",
+      "sha256": {
+        "circuit": "7a950592e90c3051143905dbe265f8fc94742203279740ee18bf7518db225603",
+        "starter": "fa6eee1e7a59cead2f1da671698795712a299c8b5b65fff0197f769fdd1ea287",
+        "checkpoint": "9ac496648d3a7a6eed798cee6e22b16fee12ce064eaaae274e936d331e626ad9"
+      }
+    },
+    {
+      "name": "share",
+      "circuit": "share.r1cs",
+      "starter": "share.initial.zkey",
+      "checkpoint": "share.coordinator.zkey",
+      "contribution": "e7f4caa34601492842f4e1a6ec0f996c866823b0affcd0471be66dfc5ef1d5dd5992b37114f965a584ac6368365c9c3aff5518f23b0102ddce5b73f060dd5e6f",
+      "sha256": {
+        "circuit": "3e445783b74390c8309f97f85269f7bd37b32cc81b5fa69ebda80b8561104266",
+        "starter": "7f0e7e301491e74bcd3ea13c64fec4f852e412fddc729ff3c6bd5de039fe86f2",
+        "checkpoint": "6a6b58ba29afab64f1e4008c388a3b5a66c1cd5d2b836acd47868de1869aea5e"
+      }
+    }
+  ]
+}

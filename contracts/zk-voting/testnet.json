@@ -1,0 +1,32 @@
+{
+  "network": "testnet",
+  "synthetic": true,
+  "contractId": "CDIVJQTHJNXIFC2PC47GZ7H5NT4GKJ5C7TOE2XZ3Q4WI7YGH6G5SZHZE",
+  "wasmSha256": "fe441269520edd1d6ccc23ad1fcc3090e9b4661edf2e6597a012507981f3cc00",
+  "deploymentTransaction": "f73fd2ac8d2b532250a0b88032489a76043e1ba1ff24c1bc614f5959a4f90173",
+  "round": {
+    "project": "0000000000000000000000000000000000000000000000000000003c90603251",
+    "eligibilityRoot": "2201f053e61bdb33c1303c74e1f41d0c8934ff0f3475cbac3a170dc6b863c48c",
+    "opensAt": 1796140326,
+    "closesAt": 1796140416,
+    "openTransaction": "596100b4b20a8d908ed45d3beb0ef37648dd1fbba0c136f6a7c51bfb054955cc",
+    "currentBallots": 5,
+    "submissions": 6,
+    "revisionTransaction": "6302d4482ea332fa7df3ec13158d80bdcb7a217237f0e426d17234f2ec746107",
+    "trusteeShareTransactions": [
+      "f647eb91164b3f4bfb28e61bc2cdbcc9ba5ce4c627de17dbda900a0f3797d980",
+      "5ba9cbc406dd1894afa3dafb5b4ade2982db753c36f3994b3a0a22df121bd5fa"
+    ],
+    "finalizeTransaction": "13851e00f92c6fe6d7704e6404e0fb3e78696d7e39465606a73cc56664d0c902",
+    "tally": {
+      "support": 1,
+      "needsMoreReview": 2,
+      "recuse": 2
+    }
+  },
+  "relaySmoke": {
+    "project": "0000000000000000000000000000000088b49f6c2467a40462e5b7a79db83230",
+    "transaction": "a2be8d51d0850a2542d2c038efefa9df7151278196934562b94fbbd10885a3b7",
+    "currentRevision": 1
+  }
+}

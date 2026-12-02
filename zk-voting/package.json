@@ -1,0 +1,15 @@
+{
+  "name": "instawards-zk-voting",
+  "version": "1.0.0",
+  "description": "Instawards encrypted advisory ballots and trustee proofs for Stellar Testnet",
+  "scripts": {
+    "test": "node synthetic.mjs"
+  },
+  "dependencies": {
+    "circom2": "0.2.23",
+    "circomlib": "2.0.5",
+    "circomlibjs": "0.1.7",
+    "snarkjs": "0.7.6"
+  },
+  "private": true
+}
